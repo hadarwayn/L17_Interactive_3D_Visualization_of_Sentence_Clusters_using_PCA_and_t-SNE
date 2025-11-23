@@ -1,0 +1,77 @@
+{
+  "timestamp": "2025-11-23T14:31:23.217565",
+  "dataset": {
+    "n_sentences": 798,
+    "n_dimensions": 100,
+    "domain": "Nature",
+    "groups": [
+      "Animals",
+      "Flowers",
+      "Trees"
+    ],
+    "n_test": 48,
+    "sentences_per_group": 266
+  },
+  "pca": {
+    "algorithm": "PCA (NumPy from scratch)",
+    "n_components": 3,
+    "execution_time_sec": 0.0209,
+    "explained_variance_ratio": [
+      0.0362,
+      0.0348,
+      0.0346
+    ],
+    "total_explained_variance": 0.1056
+  },
+  "tsne": {
+    "perplexity_30": {
+      "perplexity": 30,
+      "execution_time_sec": 15.9901,
+      "n_iter": 1049,
+      "kl_divergence": 0.03
+    }
+  },
+  "kmeans": {
+    "n_clusters": 3,
+    "silhouette_score": 0.07079999893903732,
+    "inertia": 0.0,
+    "adjusted_rand_index": 0.061,
+    "homogeneity": 0.1039,
+    "completeness": 0.1095,
+    "v_measure": 0.1066
+  },
+  "knn": {
+    "best_configuration": "minmax_euclidean_k3",
+    "best_accuracy": 1.0,
+    "all_configurations": {
+      "zscore_euclidean_k3": 0.8125,
+      "zscore_euclidean_k5": 0.7292,
+      "zscore_manhattan_k3": 0.9583,
+      "zscore_manhattan_k5": 0.875,
+      "zscore_chebyshev_k3": 0.6042,
+      "zscore_chebyshev_k5": 0.6458,
+      "minmax_euclidean_k3": 1.0,
+      "minmax_euclidean_k5": 1.0,
+      "minmax_manhattan_k3": 0.9583,
+      "minmax_manhattan_k5": 0.9167,
+      "minmax_chebyshev_k3": 0.9583,
+      "minmax_chebyshev_k5": 0.9167,
+      "iqr_euclidean_k3": 0.7292,
+      "iqr_euclidean_k5": 0.7083,
+      "iqr_manhattan_k3": 0.7708,
+      "iqr_manhattan_k5": 0.7292,
+      "iqr_chebyshev_k3": 0.8542,
+      "iqr_chebyshev_k5": 0.7917
+    }
+  },
+  "pipeline": {
+    "total_time_sec": 113.66,
+    "stage_times": {
+      "data_generation": 0.24,
+      "kmeans": 1.15,
+      "knn": 0.39,
+      "pca": 0.02,
+      "tsne": 63.53
+    }
+  }
+}

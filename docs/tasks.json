@@ -1,0 +1,1171 @@
+{
+  "project_name": "L17 - Interactive 3D Visualization of Sentence Clusters with Full ML Pipeline",
+  "version": "3.0",
+  "total_estimated_hours": 32,
+  "prerequisite": "Continues from L16 Project (K-Means and KNN Text Classification)",
+  "phases": [
+    {
+      "phase": "1_setup_and_planning",
+      "phase_description": "Environment setup, project structure, and planning document finalization",
+      "estimated_hours": 1.5,
+      "tasks": [
+        {
+          "id": "1.1",
+          "name": "Create complete directory structure",
+          "description": "Set up all directories following project_guidelines.md structure exactly",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": [],
+          "files_to_create": [
+            "README.md",
+            "main.py",
+            "requirements.txt",
+            ".gitignore",
+            "docs/PRD.md",
+            "docs/tasks.json",
+            "src/__init__.py",
+            "src/utils/__init__.py",
+            "results/examples/.gitkeep",
+            "results/graphs/.gitkeep",
+            "config/.gitkeep"
+          ],
+          "validation_steps": [
+            "Verify all directories exist",
+            "Check file structure matches guidelines",
+            "Ensure .gitkeep files in empty directories"
+          ]
+        },
+        {
+          "id": "1.2",
+          "name": "Review and finalize PRD.md and tasks.json",
+          "description": "Student/instructor review both planning documents before implementation",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["1.1"],
+          "files_to_create": [
+            "docs/PRD.md",
+            "docs/tasks.json"
+          ],
+          "validation_steps": [
+            "PRD covers all functional requirements",
+            "tasks.json has all phases and dependencies",
+            "Student/instructor approval documented"
+          ],
+          "notes": "⚠️ STOP HERE - Wait for explicit approval before proceeding to Phase 2!"
+        },
+        {
+          "id": "1.3",
+          "name": "Set up UV virtual environment and install dependencies",
+          "description": "Create UV venv, install all required packages with exact versions",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["1.2"],
+          "files_to_create": [
+            "requirements.txt",
+            ".venv/"
+          ],
+          "commands": [
+            "uv venv",
+            "source .venv/bin/activate",
+            "uv pip install -r requirements.txt"
+          ],
+          "validation_steps": [
+            "Virtual environment activated successfully",
+            "All packages installed without errors",
+            "Import test: numpy, sklearn, plotly, dash"
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "2_interactive_data_generation",
+      "phase_description": "User prompts, sentence generation, vectorization (L16 workflow)",
+      "estimated_hours": 5,
+      "tasks": [
+        {
+          "id": "2.1",
+          "name": "Implement user interaction module",
+          "description": "Command-line prompts for sentence count, domain selection, test count",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["1.3"],
+          "files_to_create": [
+            "src/user_interface.py"
+          ],
+          "functions_to_implement": [
+            "prompt_sentence_count() -> int",
+            "prompt_domain_selection() -> Tuple[int, str, List[str]]",
+            "prompt_test_count() -> int",
+            "validate_user_inputs() -> Tuple[bool, Optional[str]]",
+            "display_welcome_message()",
+            "display_configuration_summary()"
+          ],
+          "validation_steps": [
+            "User can input sentence count (9-1000)",
+            "User can select from 5 domains",
+            "Input validation works (rejects invalid inputs)",
+            "Clear error messages for invalid inputs",
+            "Configuration summary displays correctly"
+          ],
+          "max_lines": 150
+        },
+        {
+          "id": "2.2",
+          "name": "Implement domain-based sentence generator",
+          "description": "Generate semantically appropriate sentences for 5 domains, 3 groups each",
+          "priority": "critical",
+          "estimated_hours": 2,
+          "dependencies": ["2.1"],
+          "files_to_create": [
+            "src/data_generator.py"
+          ],
+          "functions_to_implement": [
+            "generate_sentences(n_sentences: int, domain: str) -> Tuple[List[str], List[str]]",
+            "get_domain_templates() -> Dict[str, Dict[str, List[str]]]",
+            "balance_groups(sentences: List[str]) -> List[str]",
+            "validate_sentence_quality(sentences: List[str]) -> bool"
+          ],
+          "domains_to_support": [
+            "1. Sentiment: Positive/Negative/Neutral",
+            "2. Emotions: Happy/Sad/Angry",
+            "3. Activities: Sports/Music/Reading",
+            "4. Nature: Animals/Flowers/Trees",
+            "5. Technology: ProgrammingLanguages/WebFrameworks/Databases"
+          ],
+          "validation_steps": [
+            "Generates exactly N sentences",
+            "Split equally across 3 groups (N/3 each)",
+            "Sentences semantically match their group",
+            "No duplicate sentences",
+            "Handles edge cases (N not divisible by 3)"
+          ],
+          "max_lines": 200,
+          "notes": "Split into multiple files if exceeds 200 lines"
+        },
+        {
+          "id": "2.3",
+          "name": "Implement sentence vectorization module",
+          "description": "Convert sentences to vectors using Word2Vec or sentence transformers",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["2.2"],
+          "files_to_create": [
+            "src/vectorizer.py"
+          ],
+          "functions_to_implement": [
+            "vectorize_sentences(sentences: List[str]) -> NDArray[np.float64]",
+            "load_or_train_word2vec() -> gensim.models.Word2Vec",
+            "sentence_to_vector(sentence: str, model) -> np.ndarray",
+            "validate_vectors(vectors: np.ndarray) -> bool"
+          ],
+          "validation_steps": [
+            "All sentences converted to vectors",
+            "Vectors have consistent dimensionality",
+            "No NaN or Inf values in vectors",
+            "Vectors capture semantic meaning",
+            "Execution time <2s for 100 sentences"
+          ],
+          "max_lines": 150,
+          "notes": "Use gensim Word2Vec or sentence-transformers library"
+        },
+        {
+          "id": "2.4",
+          "name": "Implement data validation and storage",
+          "description": "Validate generated data and save to standardized format",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["2.3"],
+          "files_to_create": [
+            "src/data_validator.py"
+          ],
+          "functions_to_implement": [
+            "validate_dataset(data: dict) -> bool",
+            "save_dataset(data: dict, filepath: Path)",
+            "load_dataset(filepath: Path) -> dict"
+          ],
+          "validation_steps": [
+            "Data structure matches expected format",
+            "All required fields present",
+            "Vectors and labels have matching lengths",
+            "Data persisted to disk successfully",
+            "Can reload saved data"
+          ],
+          "max_lines": 100
+        }
+      ]
+    },
+    {
+      "phase": "3_unsupervised_learning_kmeans",
+      "phase_description": "K-Means clustering implementation and analysis (L16 workflow)",
+      "estimated_hours": 3,
+      "tasks": [
+        {
+          "id": "3.1",
+          "name": "Implement K-Means clustering",
+          "description": "Apply K-Means to sentence vectors, k=3 (matching 3 domain groups)",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["2.4"],
+          "files_to_create": [
+            "src/kmeans_clustering.py"
+          ],
+          "functions_to_implement": [
+            "run_kmeans(vectors: np.ndarray, k: int = 3) -> Tuple[np.ndarray, np.ndarray]",
+            "calculate_silhouette_score(vectors: np.ndarray, labels: np.ndarray) -> float",
+            "calculate_inertia(vectors: np.ndarray, centroids: np.ndarray, labels: np.ndarray) -> float",
+            "compare_clusters_to_truth(kmeans_labels: List[int], true_labels: List[str]) -> dict"
+          ],
+          "validation_steps": [
+            "K-Means converges successfully",
+            "Produces exactly 3 clusters",
+            "Silhouette score >0.3",
+            "Cluster assignments saved",
+            "Execution time <3s for 1000 sentences"
+          ],
+          "max_lines": 150,
+          "notes": "Can use sklearn KMeans, but explain how it works"
+        },
+        {
+          "id": "3.2",
+          "name": "Implement clustering quality metrics",
+          "description": "Calculate and display clustering evaluation metrics",
+          "priority": "high",
+          "estimated_hours": 1,
+          "dependencies": ["3.1"],
+          "files_to_create": [
+            "src/clustering_metrics.py"
+          ],
+          "functions_to_implement": [
+            "calculate_all_metrics(vectors: np.ndarray, labels: np.ndarray, true_labels: List[str]) -> dict",
+            "generate_clustering_report() -> str",
+            "visualize_cluster_distribution() -> None"
+          ],
+          "metrics_to_calculate": [
+            "Silhouette score",
+            "Inertia (within-cluster sum of squares)",
+            "Davies-Bouldin index",
+            "Adjusted Rand index (vs true labels)",
+            "Homogeneity, completeness, V-measure"
+          ],
+          "validation_steps": [
+            "All metrics calculated correctly",
+            "Report displays human-readable format",
+            "Metrics saved to JSON file"
+          ],
+          "max_lines": 150
+        },
+        {
+          "id": "3.3",
+          "name": "Implement cluster analysis and explanation",
+          "description": "Analyze clusters and explain why K-Means succeeded or failed",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["3.2"],
+          "files_to_create": [
+            "src/cluster_analyzer.py"
+          ],
+          "functions_to_implement": [
+            "analyze_cluster_quality(clusters: dict) -> str",
+            "identify_misclassified_sentences() -> List[Tuple[str, str, str]]",
+            "explain_clustering_result() -> str"
+          ],
+          "validation_steps": [
+            "Analysis includes success/failure explanation",
+            "Identifies specific misclassified sentences",
+            "Explanation uses layman-friendly language"
+          ],
+          "max_lines": 100
+        }
+      ]
+    },
+    {
+      "phase": "4_supervised_learning_knn",
+      "phase_description": "Test sentence generation and KNN classification with multiple configurations (L16 workflow)",
+      "estimated_hours": 4,
+      "tasks": [
+        {
+          "id": "4.1",
+          "name": "Generate test sentences",
+          "description": "Generate K test sentences using same domain as training data",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["3.3"],
+          "files_to_create": [
+            "src/test_generator.py"
+          ],
+          "functions_to_implement": [
+            "generate_test_sentences(n_test: int, domain: str) -> Tuple[List[str], List[str]]",
+            "vectorize_test_sentences(test_sentences: List[str]) -> np.ndarray"
+          ],
+          "validation_steps": [
+            "Generates K test sentences",
+            "Test sentences match domain",
+            "Test sentences different from training",
+            "Vectors calculated correctly"
+          ],
+          "max_lines": 100
+        },
+        {
+          "id": "4.2",
+          "name": "Implement normalization methods",
+          "description": "Implement Z-Score, Min-Max, and IQR-based normalization",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["4.1"],
+          "files_to_create": [
+            "src/normalizers.py"
+          ],
+          "functions_to_implement": [
+            "normalize_zscore(data: np.ndarray) -> np.ndarray",
+            "normalize_minmax(data: np.ndarray) -> np.ndarray",
+            "normalize_iqr(data: np.ndarray) -> np.ndarray",
+            "apply_normalization(train: np.ndarray, test: np.ndarray, method: str) -> Tuple[np.ndarray, np.ndarray]"
+          ],
+          "validation_steps": [
+            "All three methods implemented correctly",
+            "Normalization parameters learned from training data only",
+            "Same parameters applied to test data",
+            "No data leakage",
+            "Output validated (correct ranges)"
+          ],
+          "max_lines": 150,
+          "notes": "Must use NumPy vectorization, no loops"
+        },
+        {
+          "id": "4.3",
+          "name": "Implement distance metrics",
+          "description": "Implement Euclidean (L2), Manhattan (L1), and Chebyshev (L∞) distance",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["4.2"],
+          "files_to_create": [
+            "src/distance_metrics.py"
+          ],
+          "functions_to_implement": [
+            "euclidean_distance(a: np.ndarray, b: np.ndarray) -> float",
+            "manhattan_distance(a: np.ndarray, b: np.ndarray) -> float",
+            "chebyshev_distance(a: np.ndarray, b: np.ndarray) -> float",
+            "calculate_all_distances(point: np.ndarray, dataset: np.ndarray, metric: str) -> np.ndarray"
+          ],
+          "validation_steps": [
+            "All three metrics implemented correctly",
+            "Vectorized operations (no loops)",
+            "Results match sklearn metrics",
+            "Performance acceptable (<1s for 1000 comparisons)"
+          ],
+          "max_lines": 100,
+          "notes": "Can use NumPy built-ins like np.linalg.norm"
+        },
+        {
+          "id": "4.4",
+          "name": "Implement KNN classifier with all configurations",
+          "description": "Run KNN for k=3 and k=5, all normalization/distance combinations",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["4.3"],
+          "files_to_create": [
+            "src/knn_classifier.py"
+          ],
+          "functions_to_implement": [
+            "knn_classify(test_point: np.ndarray, train_data: np.ndarray, train_labels: List, k: int, distance_metric: str) -> str",
+            "run_all_knn_configurations() -> dict",
+            "classify_against_true_labels() -> List[str]",
+            "classify_against_kmeans_clusters() -> List[int]"
+          ],
+          "classification_modes": [
+            "Against true categories (supervised)",
+            "Against K-Means clusters (semi-supervised)"
+          ],
+          "configurations": "3 normalizations × 3 distances × 2 k values = 18 configurations",
+          "validation_steps": [
+            "All 18 configurations run successfully",
+            "Results for k=3 and k=5",
+            "Classifications against both true labels and clusters",
+            "All results stored in structured format"
+          ],
+          "max_lines": 200
+        }
+      ]
+    },
+    {
+      "phase": "5_dimensionality_reduction_pca",
+      "phase_description": "From-scratch PCA implementation using NumPy only",
+      "estimated_hours": 4,
+      "tasks": [
+        {
+          "id": "5.1",
+          "name": "Implement data centering",
+          "description": "Center data by subtracting mean from each feature",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["4.4"],
+          "files_to_create": [
+            "src/pca_step1_centering.py"
+          ],
+          "functions_to_implement": [
+            "center_data(data: np.ndarray) -> Tuple[np.ndarray, np.ndarray]"
+          ],
+          "validation_steps": [
+            "Centered data has mean ≈0 for each feature",
+            "Original data not modified (returns new array)",
+            "Mean vector saved for inverse transform",
+            "Pure NumPy implementation (no loops)"
+          ],
+          "max_lines": 50,
+          "notes": "Follow PCA_t-SNE_BOOK.pdf step 1"
+        },
+        {
+          "id": "5.2",
+          "name": "Implement covariance matrix calculation",
+          "description": "Calculate covariance matrix from centered data",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["5.1"],
+          "files_to_create": [
+            "src/pca_step2_covariance.py"
+          ],
+          "functions_to_implement": [
+            "calculate_covariance_matrix(centered_data: np.ndarray) -> np.ndarray"
+          ],
+          "validation_steps": [
+            "Covariance matrix is square (n_features × n_features)",
+            "Matrix is symmetric",
+            "Diagonal contains variances",
+            "Off-diagonal contains covariances",
+            "Pure NumPy implementation"
+          ],
+          "max_lines": 50,
+          "notes": "Follow PCA_t-SNE_BOOK.pdf step 2"
+        },
+        {
+          "id": "5.3",
+          "name": "Implement eigenvalue decomposition",
+          "description": "Compute eigenvalues and eigenvectors of covariance matrix",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["5.2"],
+          "files_to_create": [
+            "src/pca_step3_eigendecomp.py"
+          ],
+          "functions_to_implement": [
+            "compute_eigen(cov_matrix: np.ndarray) -> Tuple[np.ndarray, np.ndarray]",
+            "sort_eigen_desc(eigenvalues: np.ndarray, eigenvectors: np.ndarray) -> Tuple[np.ndarray, np.ndarray]"
+          ],
+          "validation_steps": [
+            "Eigenvalues and eigenvectors computed correctly",
+            "Sorted in descending order by eigenvalue",
+            "Eigenvectors are orthonormal",
+            "Uses np.linalg.eig or equivalent"
+          ],
+          "max_lines": 100,
+          "notes": "Follow PCA_t-SNE_BOOK.pdf step 3"
+        },
+        {
+          "id": "5.4",
+          "name": "Implement component selection and projection",
+          "description": "Select top 3 components and project data",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["5.3"],
+          "files_to_create": [
+            "src/pca_step4_projection.py"
+          ],
+          "functions_to_implement": [
+            "select_components(eigenvectors: np.ndarray, n_components: int = 3) -> np.ndarray",
+            "project_data(centered_data: np.ndarray, components: np.ndarray) -> np.ndarray",
+            "calculate_explained_variance(eigenvalues: np.ndarray, n_components: int) -> List[float]"
+          ],
+          "validation_steps": [
+            "Selects exactly 3 components",
+            "Projection produces (n_samples, 3) array",
+            "Explained variance ratios sum to <1.0",
+            "Results are reproducible"
+          ],
+          "max_lines": 100,
+          "notes": "Follow PCA_t-SNE_BOOK.pdf step 4"
+        },
+        {
+          "id": "5.5",
+          "name": "Integrate PCA pipeline",
+          "description": "Combine all PCA steps into single pipeline",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["5.4"],
+          "files_to_create": [
+            "src/pca_complete.py"
+          ],
+          "functions_to_implement": [
+            "pca_reduce_to_3d(vectors: np.ndarray) -> Tuple[np.ndarray, np.ndarray, List[float], float]"
+          ],
+          "return_values": [
+            "reduced_vectors: (n_samples, 3)",
+            "components: (3, n_features)",
+            "explained_variance_ratio: List[3 floats]",
+            "execution_time: float (seconds)"
+          ],
+          "validation_steps": [
+            "Complete pipeline runs end-to-end",
+            "Execution time <10s for 1000 sentences",
+            "Explained variance >70% total",
+            "Results saved to .npy file",
+            "Performance metrics saved to JSON"
+          ],
+          "max_lines": 150
+        }
+      ]
+    },
+    {
+      "phase": "6_dimensionality_reduction_tsne",
+      "phase_description": "t-SNE implementation using sklearn with parameter control",
+      "estimated_hours": 3,
+      "tasks": [
+        {
+          "id": "6.1",
+          "name": "Implement t-SNE wrapper with timing",
+          "description": "Wrap sklearn TSNE, track iterations and time",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["5.5"],
+          "files_to_create": [
+            "src/tsne_wrapper.py"
+          ],
+          "functions_to_implement": [
+            "tsne_reduce_to_3d(vectors: np.ndarray, perplexity: int = 30, learning_rate: float = 200) -> Tuple[np.ndarray, dict]"
+          ],
+          "metrics_to_track": [
+            "Execution time (seconds)",
+            "Number of iterations",
+            "Final KL divergence",
+            "Perplexity used",
+            "Learning rate used"
+          ],
+          "validation_steps": [
+            "t-SNE completes successfully",
+            "Produces (n_samples, 3) output",
+            "All metrics tracked and saved",
+            "Execution time <60s for 1000 sentences"
+          ],
+          "max_lines": 150,
+          "notes": "Use sklearn.manifold.TSNE with n_components=3"
+        },
+        {
+          "id": "6.2",
+          "name": "Implement parameter variation experiments",
+          "description": "Run t-SNE with multiple perplexity and learning rate values",
+          "priority": "high",
+          "estimated_hours": 1.5,
+          "dependencies": ["6.1"],
+          "files_to_create": [
+            "src/tsne_experiments.py"
+          ],
+          "functions_to_implement": [
+            "run_perplexity_experiments() -> dict",
+            "run_learning_rate_experiments() -> dict",
+            "compare_tsne_results() -> str"
+          ],
+          "experiments_to_run": [
+            "Perplexity: 5, 30, 100 (low, medium, high)",
+            "Learning rate: 50, 200, 1000 (slow, medium, fast)"
+          ],
+          "validation_steps": [
+            "All experiments run successfully",
+            "Results saved separately for each configuration",
+            "Comparison analysis generated",
+            "Visual differences documented"
+          ],
+          "max_lines": 150
+        },
+        {
+          "id": "6.3",
+          "name": "Implement t-SNE quality metrics",
+          "description": "Calculate and save t-SNE specific metrics",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["6.2"],
+          "files_to_create": [
+            "src/tsne_metrics.py"
+          ],
+          "functions_to_implement": [
+            "calculate_kl_divergence() -> float",
+            "measure_cluster_separation() -> float",
+            "compare_to_pca(pca_coords: np.ndarray, tsne_coords: np.ndarray) -> dict"
+          ],
+          "validation_steps": [
+            "KL divergence calculated",
+            "Cluster separation quantified",
+            "PCA vs t-SNE comparison complete",
+            "All metrics saved to JSON"
+          ],
+          "max_lines": 100
+        }
+      ]
+    },
+    {
+      "phase": "7_interactive_3d_visualization",
+      "phase_description": "Plotly-based interactive 3D visualization with parameter controls",
+      "estimated_hours": 5,
+      "tasks": [
+        {
+          "id": "7.1",
+          "name": "Implement base 3D scatter plot",
+          "description": "Create interactive 3D scatter using Plotly",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["6.3"],
+          "files_to_create": [
+            "src/visualizer_3d.py"
+          ],
+          "functions_to_implement": [
+            "create_3d_scatter(coords: np.ndarray, labels: List[str], title: str) -> plotly.graph_objs.Figure",
+            "setup_color_scheme(labels: List[str]) -> dict",
+            "setup_marker_shapes(labels: List[str]) -> dict",
+            "add_hover_text(fig: Figure, sentences: List[str]) -> Figure"
+          ],
+          "visual_encoding": [
+            "Color: Different for each group (red, blue, green)",
+            "Shape: Different markers (circle, square, diamond)",
+            "Size: Uniform (all points same size)",
+            "Transparency: 0.7 (to see overlaps)"
+          ],
+          "validation_steps": [
+            "Plot renders correctly in browser",
+            "All points visible",
+            "Colors match groups",
+            "Hover shows full sentence text",
+            "Plot is interactive (rotate, zoom, pan)"
+          ],
+          "max_lines": 200
+        },
+        {
+          "id": "7.2",
+          "name": "Implement comparison view (PCA vs t-SNE)",
+          "description": "Create side-by-side or toggle view for algorithm comparison",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["7.1"],
+          "files_to_create": [
+            "src/comparison_visualizer.py"
+          ],
+          "functions_to_implement": [
+            "create_comparison_view(pca_coords: np.ndarray, tsne_coords: np.ndarray) -> Figure",
+            "create_side_by_side() -> Figure",
+            "add_toggle_buttons() -> Figure"
+          ],
+          "validation_steps": [
+            "Both PCA and t-SNE visible",
+            "Can toggle between views",
+            "Labels consistent across views",
+            "Performance good (renders in <3s)"
+          ],
+          "max_lines": 150
+        },
+        {
+          "id": "7.3",
+          "name": "Implement Dash web interface with controls",
+          "description": "Create web UI with sliders for t-SNE parameters",
+          "priority": "high",
+          "estimated_hours": 2,
+          "dependencies": ["7.2"],
+          "files_to_create": [
+            "src/dash_app.py"
+          ],
+          "functions_to_implement": [
+            "create_dash_app() -> dash.Dash",
+            "setup_layout() -> html.Div",
+            "create_parameter_controls() -> html.Div",
+            "callback_update_tsne() -> Figure",
+            "callback_toggle_coloring() -> Figure"
+          ],
+          "controls_to_implement": [
+            "Perplexity slider (5-100)",
+            "Learning rate slider (50-1000)",
+            "Recalculate button",
+            "Color by: True Labels / K-Means Clusters / KNN Predictions",
+            "Algorithm toggle: PCA / t-SNE",
+            "Export button: Save to HTML/PNG"
+          ],
+          "validation_steps": [
+            "Dash app launches successfully",
+            "All controls functional",
+            "Parameter changes update plot",
+            "Export functionality works",
+            "App accessible at localhost:8050"
+          ],
+          "max_lines": 200,
+          "notes": "May need to split into multiple files if exceeds 200 lines"
+        }
+      ]
+    },
+    {
+      "phase": "8_results_and_documentation",
+      "phase_description": "Generate comprehensive results tables, export files, and auto-update README",
+      "estimated_hours": 4,
+      "tasks": [
+        {
+          "id": "8.1",
+          "name": "Generate comprehensive KNN results table",
+          "description": "Create detailed table showing all KNN classification results",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["7.3"],
+          "files_to_create": [
+            "src/results_table_generator.py"
+          ],
+          "table_columns": [
+            "Sentence ID",
+            "Sentence Text (truncated)",
+            "True Category",
+            "K-Means Cluster",
+            "KNN k=3 (True Labels)",
+            "KNN k=3 (Clusters)",
+            "KNN k=5 (True Labels)",
+            "KNN k=5 (Clusters)",
+            "Normalization Method",
+            "Distance Metric"
+          ],
+          "export_formats": [
+            "CSV",
+            "HTML (styled table)",
+            "JSON",
+            "Excel (optional)"
+          ],
+          "validation_steps": [
+            "Table generated with all columns",
+            "All export formats work",
+            "Table saved to results/ directory",
+            "HTML table includes styling"
+          ],
+          "max_lines": 150
+        },
+        {
+          "id": "8.2",
+          "name": "Export all visualizations and data files",
+          "description": "Save all plots as HTML and PNG, save coordinates as .npy",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["8.1"],
+          "files_to_create": [
+            "src/export_manager.py"
+          ],
+          "files_to_export": [
+            "results/pca_visualization.html",
+            "results/pca_static.png",
+            "results/tsne_p5_visualization.html",
+            "results/tsne_p5_static.png",
+            "results/tsne_p30_visualization.html",
+            "results/tsne_p30_static.png",
+            "results/tsne_p100_visualization.html",
+            "results/tsne_p100_static.png",
+            "results/comparison_view.html",
+            "results/pca_coordinates.npy",
+            "results/tsne_coordinates_p30.npy",
+            "results/full_dataset.pkl"
+          ],
+          "validation_steps": [
+            "All files exported successfully",
+            "HTML files open in browser",
+            "PNG files high resolution (1920×1080+)",
+            ".npy files load correctly",
+            "All files in correct directories"
+          ],
+          "max_lines": 150
+        },
+        {
+          "id": "8.3",
+          "name": "Generate performance metrics JSON",
+          "description": "Collect all timing, quality, and accuracy metrics",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["8.2"],
+          "files_to_create": [
+            "src/metrics_aggregator.py",
+            "results/performance_metrics.json"
+          ],
+          "metrics_to_include": [
+            "Dataset info (size, domain, dimensions)",
+            "PCA metrics (time, variance, components)",
+            "t-SNE metrics (time, iterations, KL divergence, perplexity)",
+            "K-Means metrics (silhouette, inertia, convergence)",
+            "KNN accuracy (all configurations)",
+            "Overall pipeline time"
+          ],
+          "validation_steps": [
+            "JSON file created with all metrics",
+            "File is valid JSON (can be parsed)",
+            "All values are numeric (no strings for numbers)",
+            "Timestamps included"
+          ],
+          "max_lines": 100
+        },
+        {
+          "id": "8.4",
+          "name": "Implement README auto-updater",
+          "description": "Automatically update README.md with latest results",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["8.3"],
+          "files_to_create": [
+            "src/readme_updater.py"
+          ],
+          "sections_to_update": [
+            "Latest Results (dataset info, metrics)",
+            "Performance Metrics table",
+            "Classification Accuracy table",
+            "Visualization images (embed in README)",
+            "Last Updated timestamp"
+          ],
+          "validation_steps": [
+            "README.md updated automatically",
+            "All dynamic sections updated",
+            "Static sections unchanged",
+            "Images display correctly",
+            "Tables formatted properly",
+            "Markdown syntax valid"
+          ],
+          "max_lines": 200
+        }
+      ]
+    },
+    {
+      "phase": "9_testing_and_validation",
+      "phase_description": "End-to-end testing, parameter variation experiments, quality assurance",
+      "estimated_hours": 3,
+      "tasks": [
+        {
+          "id": "9.1",
+          "name": "Run minimum 3 complete test cases",
+          "description": "Execute full pipeline with 3 different parameter sets",
+          "priority": "critical",
+          "estimated_hours": 1.5,
+          "dependencies": ["8.4"],
+          "test_cases": [
+            {
+              "name": "Test Run 1: Small Dataset, Sentiment",
+              "parameters": {
+                "n_sentences": 100,
+                "domain": "Sentiment (Positive/Negative/Neutral)",
+                "n_test": 10,
+                "tsne_perplexity": 30
+              }
+            },
+            {
+              "name": "Test Run 2: Medium Dataset, Nature",
+              "parameters": {
+                "n_sentences": 300,
+                "domain": "Nature (Animals/Flowers/Trees)",
+                "n_test": 20,
+                "tsne_perplexity": 50
+              }
+            },
+            {
+              "name": "Test Run 3: Large Dataset, Technology",
+              "parameters": {
+                "n_sentences": 1000,
+                "domain": "Technology (ProgrammingLanguages/WebFrameworks/Databases)",
+                "n_test": 30,
+                "tsne_perplexity": 100
+              }
+            }
+          ],
+          "save_results_to": [
+            "results/run_1/",
+            "results/run_2/",
+            "results/run_3/"
+          ],
+          "validation_steps": [
+            "All 3 runs complete without errors",
+            "Results saved to separate directories",
+            "Each run has all output files",
+            "Performance meets benchmarks",
+            "Results are reproducible"
+          ]
+        },
+        {
+          "id": "9.2",
+          "name": "Validate against PRD success criteria",
+          "description": "Check all success criteria from PRD section 5",
+          "priority": "critical",
+          "estimated_hours": 1,
+          "dependencies": ["9.1"],
+          "files_to_create": [
+            "docs/validation_report.md"
+          ],
+          "validation_checklist": [
+            "All functional requirements met",
+            "All performance benchmarks met",
+            "All code quality standards met",
+            "All documentation complete",
+            "All visualizations working",
+            "All exports successful"
+          ],
+          "validation_steps": [
+            "Go through PRD section 5 line by line",
+            "Check each success criterion",
+            "Document any failures or issues",
+            "Create validation report",
+            "Get approval from student/instructor"
+          ]
+        },
+        {
+          "id": "9.3",
+          "name": "Code quality check and refinement",
+          "description": "Final code review, ensure all standards met",
+          "priority": "high",
+          "estimated_hours": 0.5,
+          "dependencies": ["9.2"],
+          "quality_checks": [
+            "All files ≤200 lines (split if needed)",
+            "All functions have type hints",
+            "All functions have docstrings",
+            "No basic Python loops for vectorization",
+            "All imports organized",
+            "No unused code",
+            "No hardcoded values (use constants)",
+            "Error handling comprehensive"
+          ],
+          "tools_to_use": [
+            "flake8 (linting)",
+            "mypy (type checking)",
+            "black (formatting - optional)",
+            "pylint (code quality)"
+          ],
+          "validation_steps": [
+            "Run linters on all code",
+            "Fix all critical issues",
+            "Document any intentional exceptions",
+            "Code passes all quality checks"
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "10_finalization_and_github",
+      "phase_description": "Final polish, GitHub preparation, upload instructions",
+      "estimated_hours": 2,
+      "tasks": [
+        {
+          "id": "10.1",
+          "name": "Create comprehensive .gitignore",
+          "description": "Ensure all secrets, cache, and temp files ignored",
+          "priority": "critical",
+          "estimated_hours": 0.25,
+          "dependencies": ["9.3"],
+          "files_to_create": [
+            ".gitignore"
+          ],
+          "must_include": [
+            "# Virtual environments",
+            ".venv/",
+            "venv/",
+            "env/",
+            "",
+            "# Python cache",
+            "__pycache__/",
+            "*.pyc",
+            "*.pyo",
+            "*.pyd",
+            ".Python",
+            "*.so",
+            "",
+            "# IDE",
+            ".vscode/",
+            ".idea/",
+            "*.swp",
+            "*.swo",
+            "",
+            "# OS",
+            ".DS_Store",
+            "Thumbs.db",
+            "",
+            "# Secrets (if any)",
+            ".env",
+            "*.key",
+            "*secret*",
+            "",
+            "# Large files (optional)",
+            "*.pkl.gz",
+            "*.model"
+          ],
+          "validation_steps": [
+            "File created in root directory",
+            "All sensitive patterns covered",
+            "Test: create .venv/ and ensure git ignores it"
+          ]
+        },
+        {
+          "id": "10.2",
+          "name": "Verify all documentation complete",
+          "description": "Final check of README, PRD, and all docs",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["10.1"],
+          "documentation_checklist": [
+            "README.md has all required sections",
+            "README.md displays correctly (test in GitHub preview)",
+            "All images load and display",
+            "No broken links",
+            "PRD.md complete and approved",
+            "tasks.json complete",
+            "Code comments comprehensive",
+            "Docstrings on all functions",
+            "No TODO or FIXME in production code"
+          ],
+          "validation_steps": [
+            "Review all documentation files",
+            "Check for typos and formatting issues",
+            "Verify all examples work",
+            "Test all installation instructions"
+          ]
+        },
+        {
+          "id": "10.3",
+          "name": "Create GitHub upload instructions",
+          "description": "Write step-by-step guide for uploading to GitHub",
+          "priority": "critical",
+          "estimated_hours": 0.5,
+          "dependencies": ["10.2"],
+          "files_to_create": [
+            "docs/GITHUB_UPLOAD.md"
+          ],
+          "instructions_to_include": [
+            "1. Create new repository on GitHub",
+            "2. Initialize git in project directory",
+            "3. Add all files to git",
+            "4. Create first commit",
+            "5. Connect to remote repository",
+            "6. Push to GitHub",
+            "7. Verify upload successful",
+            "8. Check README displays correctly",
+            "9. Test clone and run on fresh system"
+          ],
+          "include_commands": [
+            "git init",
+            "git add .",
+            "git commit -m 'Initial commit: L17 complete ML pipeline with 3D visualization'",
+            "git branch -M main",
+            "git remote add origin [YOUR_REPO_URL]",
+            "git push -u origin main"
+          ],
+          "validation_steps": [
+            "Instructions clear and complete",
+            "All commands tested",
+            "Screenshots included (optional)",
+            "Troubleshooting section included"
+          ],
+          "max_lines": 100
+        },
+        {
+          "id": "10.4",
+          "name": "Final integration test on fresh environment",
+          "description": "Clone and run on clean system to ensure reproducibility",
+          "priority": "high",
+          "estimated_hours": 0.75,
+          "dependencies": ["10.3"],
+          "test_procedure": [
+            "Create new directory",
+            "Follow installation instructions exactly",
+            "Run main.py",
+            "Verify all outputs generated",
+            "Check all visualizations work",
+            "Confirm README matches results"
+          ],
+          "validation_steps": [
+            "Fresh install works without errors",
+            "All dependencies install correctly",
+            "Program runs to completion",
+            "Results match documentation",
+            "No missing files or broken paths"
+          ],
+          "notes": "This is the final gate - if this passes, project is ready for GitHub"
+        }
+      ]
+    }
+  ],
+  "file_structure": {
+    "root": [
+      "README.md",
+      "main.py",
+      "requirements.txt",
+      ".gitignore"
+    ],
+    "src": [
+      "__init__.py",
+      "user_interface.py",
+      "data_generator.py",
+      "vectorizer.py",
+      "data_validator.py",
+      "kmeans_clustering.py",
+      "clustering_metrics.py",
+      "cluster_analyzer.py",
+      "test_generator.py",
+      "normalizers.py",
+      "distance_metrics.py",
+      "knn_classifier.py",
+      "pca_step1_centering.py",
+      "pca_step2_covariance.py",
+      "pca_step3_eigendecomp.py",
+      "pca_step4_projection.py",
+      "pca_complete.py",
+      "tsne_wrapper.py",
+      "tsne_experiments.py",
+      "tsne_metrics.py",
+      "visualizer_3d.py",
+      "comparison_visualizer.py",
+      "dash_app.py",
+      "results_table_generator.py",
+      "export_manager.py",
+      "metrics_aggregator.py",
+      "readme_updater.py",
+      "utils/__init__.py",
+      "utils/validators.py",
+      "utils/helpers.py"
+    ],
+    "docs": [
+      "PRD.md",
+      "tasks.json",
+      "GITHUB_UPLOAD.md",
+      "validation_report.md"
+    ],
+    "results": [
+      "examples/",
+      "run_1/",
+      "run_2/",
+      "run_3/",
+      "graphs/",
+      "performance_metrics.json",
+      "clustering_quality.json",
+      "knn_accuracy.json",
+      "comparison_table.csv"
+    ],
+    "config": [
+      "settings.yaml (optional)"
+    ]
+  },
+  "dependencies_summary": {
+    "critical_dependencies": [
+      "numpy>=1.24.0,<1.26.0",
+      "scikit-learn>=1.3.0,<1.4.0",
+      "plotly>=5.17.0,<5.18.0",
+      "dash>=2.14.0,<2.15.0",
+      "pandas>=2.1.0,<2.2.0",
+      "gensim>=4.3.0,<4.4.0"
+    ],
+    "optional_dependencies": [
+      "sentence-transformers (alternative to gensim)",
+      "openpyxl (for Excel export)",
+      "kaleido (for static image export)"
+    ]
+  },
+  "estimated_total_lines_of_code": 3500,
+  "estimated_documentation_pages": 30,
+  "minimum_test_runs": 3,
+  "success_criteria_reference": "See PRD.md Section 5 for complete success criteria",
+  "notes": [
+    "This tasks.json covers the COMPLETE workflow from L16 integration through visualization",
+    "Each task has clear dependencies and validation steps",
+    "File size limits enforced (200 lines max per file)",
+    "All tasks use NumPy vectorization (no basic Python loops)",
+    "Documentation and testing given equal priority to implementation",
+    "Ready for student/instructor approval before Phase 2 begins"
+  ]
+}
